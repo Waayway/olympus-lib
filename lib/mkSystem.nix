@@ -4,9 +4,11 @@
   inputs,
   version,
 }:
-system: name:
-{ user }:
+name: hostAttrs:
 let
+
+  system = hostAttrs.system;
+  user = hostAttrs.user;
 
   upkgs = import inputs.nixpkgs-unstable {
     inherit system;
@@ -14,12 +16,13 @@ let
     config.allowUnfree = true;
   };
 
-  machineOptions = import ../hosts/${name}.nix;
-  hardware-profiles = machineOptions.hardware-profiles;
+  machineOptions = hostAttrs;
+  hardware-profiles = machineOptions.hardware-profiles or [ ];
   isServer = machineOptions.isServer;
-  isLaptop = machineOptions.isLaptop;
-  isFramework = machineOptions.isFramework;
+  isLaptop = machineOptions.isLaptop or false;
+  isFramework = machineOptions.isFramework or false;
   isLinux = true; # TODO: Darwin
+  tags = machineOptions.tags or [ ];
 
   colors = import ./color.nix { };
 
@@ -42,6 +45,7 @@ let
     isFramework = isFramework;
     isLinux = isLinux;
     hardware-profiles = hardware-profiles;
+    tags = tags;
 
     upkgs = upkgs; # Unstable pkgs
 
@@ -52,7 +56,7 @@ let
 
   systemFunc = nixpkgs.lib.nixosSystem;
 
-  homeManager = import ./mkHome.nix user extraArgs;
+  homeManager = (import ./mkHome.nix { }) user extraArgs;
 
 in
 systemFunc rec {
@@ -61,18 +65,20 @@ systemFunc rec {
   specialArgs = extraArgs;
 
   modules = [
-    { config = machineOptions.options; }
+    { config = machineOptions.options or { }; }
     {
       nixpkgs.overlays = overlays;
       nixpkgs.config.allowUnfree = true;
       nixpkgs.hostPlatform = system;
       system.stateVersion = version;
+      networking.hostName = name;
     }
 
     baseConfig
 
     machineConfig
 
-    (if !isServer then homeManager else [ ])
-  ];
+    inputs.sops-nix.nixosModules.sops
+  ]
+  ++ (if !isServer then [ homeManager ] else [ ]);
 }
