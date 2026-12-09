@@ -1,10 +1,22 @@
+# The NixOS builder. Closed over the lib's own nixpkgs/tools/builders/nixosModules
+# (bound once in flake.nix); a host repo calls the returned function with its own
+# `inputs` (so `inputs.self`, `inputs.nixpkgs-unstable`, `inputs.opnix`, `inputs.lodestar`
+# resolve to the host repo's lock, via `follows`), its own `overlays` and `extraModules`
+# (its workstation/server tree, hermes-agent, nix-darwin, ...). The builder itself no
+# longer knows about any server- or workstation-only module or input.
 {
   nixpkgs,
-  overlays,
-  inputs,
   version,
   tools,
   builders,
+  nixosModules,
+}:
+{
+  inputs,
+  overlays ? [ ],
+  extraModules ? [ ],
+  extraSpecialArgs ? { },
+  extraHomeArgs ? { },
 }:
 name: hostAttrs:
 let
@@ -26,8 +38,6 @@ let
   colors = tools.color { };
 
   machineConfig = machineOptions.config;
-
-  baseConfig = ../modules/system.nix;
 
   # Lodestar membership, role and location (modules/common/lodestar/): `fleet` in the host file.
   fleet = tools.fleetFrom { inherit name machineOptions; };
@@ -72,7 +82,7 @@ let
     inherit tools;
     umport = builders.umport { lib = upkgs.lib; };
     importCurDir = builders.importCurDir upkgs.lib;
-  };
+  } // extraSpecialArgs;
 
   systemFunc = nixpkgs.lib.nixosSystem;
 
@@ -82,7 +92,7 @@ let
         machineOptions.options.home-manager.enable
       else
         false
-    ) { })
+    ) extraHomeArgs)
       user
       extraArgs;
 
@@ -103,13 +113,15 @@ systemFunc rec {
       networking.hostName = name;
     }
 
-    baseConfig
+    nixosModules.common
 
     machineConfig
 
     inputs.opnix.nixosModules.default
     inputs.lodestar.nixosModules.default
-    inputs.hermes-agent.nixosModules.default
+  ]
+  ++ extraModules
+  ++ [
     homeManager
   ];
 }
