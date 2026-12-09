@@ -19,9 +19,13 @@
         services.lodestar-agent = {
           enable = true;
           user = user.name;
-          inherit (fleet) channel role location;
+          inherit (fleet)
+            channel
+            role
+            location
+            repoUrl
+            ;
           managerHost = "nixos-manager";
-          repoUrl = "https://github.com/Waayway/nixos-config";
         };
       }
       (lib.optionalAttrs hostPlatform.isDarwin {

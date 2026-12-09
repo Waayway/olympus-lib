@@ -13,6 +13,8 @@
 }:
 {
   inputs,
+  # The git URL the Lodestar agent on every host of the calling repo fetches its flake from.
+  repoUrl,
   overlays ? [ ],
   extraModules ? [ ],
   extraSpecialArgs ? { },
@@ -40,7 +42,9 @@ let
   machineConfig = machineOptions.config;
 
   # Lodestar membership, role and location (modules/common/lodestar/): `fleet` in the host file.
-  fleet = tools.fleetFrom { inherit name machineOptions; };
+  fleet = tools.fleetFrom { inherit name machineOptions; } // {
+    inherit repoUrl;
+  };
 
   extraArgs = {
     inherit fleet;
@@ -82,7 +86,8 @@ let
     inherit tools;
     umport = builders.umport { lib = upkgs.lib; };
     importCurDir = builders.importCurDir upkgs.lib;
-  } // extraSpecialArgs;
+  }
+  // extraSpecialArgs;
 
   systemFunc = nixpkgs.lib.nixosSystem;
 

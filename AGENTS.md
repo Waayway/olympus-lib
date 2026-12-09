@@ -45,6 +45,7 @@ the only things that run in this repo.
 
 ```nix
 builders.mkSystem {
+  repoUrl = "https://github.com/<owner>/<host-repo>"; # required: the Lodestar agent fetches it
   inherit inputs;        # the HOST REPO's own `inputs` (self, nixpkgs-unstable, opnix,
                           # lodestar via `follows`, plus whatever extraModules need —
                           # hermes-agent, nix-darwin, deploy-rs, ...)
@@ -126,9 +127,7 @@ revision, which always differs).
 ## Lodestar (fleet manager)
 
 `modules/common/lodestar/agent.nix` turns on `services.lodestar-agent` on every host
-whose host file sets `fleet.member = true` (`tools.fleetFrom`). It currently hardcodes
-`repoUrl = "https://github.com/Waayway/nixos-config"` — wrong for every host once hosts
-move to `olympus-workstations`/`olympus-servers`. Fixing that (per-repo `repoUrl`, likely
-through `extraSpecialArgs` or a host-file field) is a phase 4/5 concern, tracked in the
-Lodestar multi-repo design; not changed here. The Lodestar *server* (on `nixos-manager`,
-`modules/server/lodestar/server.nix`) is not part of this repo.
+whose host file sets `fleet.member = true` (`tools.fleetFrom`). The agent's `repoUrl` is the
+`repoUrl` the calling host repo passes to the builder (required): each host repo names its own
+git URL, so every agent fetches the repo its host lives in. The Lodestar *server* (on
+`nixos-manager`, `modules/server/lodestar/server.nix`) is not part of this repo.
