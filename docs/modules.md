@@ -74,3 +74,27 @@ options = {
 	};
 };
 ```
+
+A required option with no sensible default (a module that's already on by some other
+condition, not its own `enable`, but needs a value only the host repo can supply — e.g.
+`lodestar.agent.tokenFile`) skips the `enable`/`mkIf config.CATEGORY.MODULE.enable` part and
+instead defaults to `null` plus an `assertions` entry naming the option, so a host that
+forgets to set it fails evaluation instead of running with the option silently unset:
+
+```nix
+options.CATEGORY.MODULE = lib.mkOption {
+  type = lib.types.nullOr lib.types.str;
+  default = null;
+  description = "DESCRIPTION";
+};
+
+config = lib.mkIf <the module's own condition> {
+  assertions = [
+    {
+      assertion = config.CATEGORY.MODULE != null;
+      message = "<host>: needs CATEGORY.MODULE set; <why>.";
+    }
+  ];
+  # use config.CATEGORY.MODULE here
+};
+```

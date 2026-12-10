@@ -129,5 +129,11 @@ revision, which always differs).
 `modules/common/lodestar/agent.nix` turns on `services.lodestar-agent` on every host
 whose host file sets `fleet.member = true` (`tools.fleetFrom`). The agent's `repoUrl` is the
 `repoUrl` the calling host repo passes to the builder (required): each host repo names its own
-git URL, so every agent fetches the repo its host lives in. The Lodestar *server* (on
+git URL, so every agent fetches the repo its host lives in. The agent's `tokenFile` is this
+module's own option, `lodestar.agent.tokenFile` (a lib option, not a builder argument, since
+it's a per-host path, not a per-repo one) — no default, so a fleet member without it fails
+an `assertions` check instead of silently running with no token; the host repo sets it per
+host (opnix on a server, a hand-placed file on a workstation — see that repo's own
+`docs/lodestar.md`) and passes the SAME token to the server's
+`services.lodestar-server.agentTokenFiles.<host>`. The Lodestar *server* (on
 `nixos-manager`, `modules/server/lodestar/server.nix`) is not part of this repo.
