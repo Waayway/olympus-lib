@@ -150,11 +150,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797009394,
-        "narHash": "sha256-HyZJRw5cUPS7mqNDA83VrMy8/ZOSxpzL5oh9o/45OlE=",
+        "lastModified": 1797012003,
+        "narHash": "sha256-QsXHV9DEen4dGeSiezgW9u0WftO6Ym8wB7XnG7i0MSw=",
         "owner": "Waayway",
         "repo": "lodestar",
-        "rev": "6cf3dc9d6e29a70af5f632c2f318c7c0fc7dadf1",
+        "rev": "2482e694270c91b7a345e1e2bf8ab3349e716c39",
         "type": "github"
       },
       "original": {
